@@ -1,0 +1,107 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="dalseogu_ugv">
+    <link name="base_link">
+      <pose>0 0 0.42 0 0 0</pose>
+      <inertial>
+        <mass>12.0</mass>
+        <inertia><ixx>0.55</ixx><iyy>0.8</iyy><izz>1.1</izz></inertia>
+      </inertial>
+      <collision name="base_collision">
+        <geometry><box><size>1.15 0.65 0.32</size></box></geometry>
+      </collision>
+      <visual name="base_visual">
+        <geometry><box><size>1.15 0.65 0.32</size></box></geometry>
+        <material><ambient>0.05 0.18 0.55 1</ambient><diffuse>0.08 0.28 0.85 1</diffuse></material>
+      </visual>
+      <visual name="sensor_visual">
+        <pose>0.25 0 0.28 0 0 0</pose>
+        <geometry><box><size>0.22 0.28 0.20</size></box></geometry>
+        <material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.08 0.08 0.08 1</diffuse></material>
+      </visual>
+      <sensor name="front_camera" type="camera">
+        <pose>0.58 0 0.18 0 0 0</pose>
+        <always_on>true</always_on>
+        <update_rate>15</update_rate>
+        <visualize>true</visualize>
+        <camera>
+          <horizontal_fov>1.0472</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip><near>0.05</near><far>30.0</far></clip>
+        </camera>
+        <plugin name="front_camera_controller" filename="libgazebo_ros_camera.so">
+          <ros>
+            <namespace>/camera</namespace>
+          </ros>
+          <camera_name>front</camera_name>
+          <frame_name>base_link</frame_name>
+        </plugin>
+      </sensor>
+    </link>
+
+    <link name="left_wheel">
+      <pose>-0.18 0.39 0.25 1.570796 0 0</pose>
+      <inertial><mass>1.0</mass><inertia><ixx>0.018</ixx><iyy>0.018</iyy><izz>0.03</izz></inertia></inertial>
+      <collision name="collision"><geometry><cylinder><radius>0.25</radius><length>0.12</length></cylinder></geometry>
+        <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface>
+      </collision>
+      <visual name="visual"><geometry><cylinder><radius>0.25</radius><length>0.12</length></cylinder></geometry>
+        <material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.08 0.08 0.08 1</diffuse></material>
+      </visual>
+    </link>
+
+    <link name="right_wheel">
+      <pose>-0.18 -0.39 0.25 1.570796 0 0</pose>
+      <inertial><mass>1.0</mass><inertia><ixx>0.018</ixx><iyy>0.018</iyy><izz>0.03</izz></inertia></inertial>
+      <collision name="collision"><geometry><cylinder><radius>0.25</radius><length>0.12</length></cylinder></geometry>
+        <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface>
+      </collision>
+      <visual name="visual"><geometry><cylinder><radius>0.25</radius><length>0.12</length></cylinder></geometry>
+        <material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.08 0.08 0.08 1</diffuse></material>
+      </visual>
+    </link>
+
+    <link name="front_caster">
+      <pose>0.45 0 0.13 0 0 0</pose>
+      <inertial><mass>0.5</mass><inertia><ixx>0.004</ixx><iyy>0.004</iyy><izz>0.004</izz></inertia></inertial>
+      <collision name="collision"><geometry><sphere><radius>0.13</radius></sphere></geometry>
+        <surface><friction><ode><mu>0.05</mu><mu2>0.05</mu2></ode></friction></surface>
+      </collision>
+      <visual name="visual"><geometry><sphere><radius>0.13</radius></sphere></geometry>
+        <material><ambient>0.08 0.08 0.08 1</ambient><diffuse>0.15 0.15 0.15 1</diffuse></material>
+      </visual>
+    </link>
+
+    <joint name="left_wheel_joint" type="revolute">
+      <parent>base_link</parent><child>left_wheel</child>
+      <axis><xyz>0 1 0</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis>
+    </joint>
+    <joint name="right_wheel_joint" type="revolute">
+      <parent>base_link</parent><child>right_wheel</child>
+      <axis><xyz>0 1 0</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis>
+    </joint>
+    <joint name="front_caster_joint" type="ball">
+      <parent>base_link</parent><child>front_caster</child>
+    </joint>
+
+    <plugin name="planar_move" filename="libgazebo_ros_planar_move.so">
+      <ros>
+        <remapping>cmd_vel:=/cmd_vel</remapping>
+        <remapping>odom:=/odom</remapping>
+      </ros>
+      <update_rate>100</update_rate>
+      <publish_rate>20</publish_rate>
+      <publish_odom>true</publish_odom>
+      <publish_odom_tf>true</publish_odom_tf>
+      <odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <covariance_x>0.0001</covariance_x>
+      <covariance_y>0.0001</covariance_y>
+      <covariance_yaw>0.01</covariance_yaw>
+    </plugin>
+  </model>
+</sdf>

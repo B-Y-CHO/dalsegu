@@ -18,3 +18,18 @@
 local.properties
 server/.venv/
 server/__pycache__/
+
+# Python / test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# ROS2 colcon workspace outputs
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+
+# Local ML/test artifacts
+*.pt
+test_images/
+yolo_captures/

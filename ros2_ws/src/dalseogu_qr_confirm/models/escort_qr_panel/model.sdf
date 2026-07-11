@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="escort_qr_panel">
+    <static>true</static>
+    <link name="panel_link">
+      <pose>0 0 0.8 0 0 0</pose>
+      <collision name="panel_collision">
+        <geometry>
+          <box>
+            <size>0.04 1.5 1.5</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="qr_visual">
+        <pose>-0.025 0 0 1.570796 0 -1.570796</pose>
+        <geometry>
+          <plane>
+            <size>1.5 1.5</size>
+          </plane>
+        </geometry>
+        <material>
+          <script>
+            <uri>model://escort_qr_panel/materials/scripts</uri>
+            <uri>model://escort_qr_panel/materials/textures</uri>
+            <name>Dalseogu/EscortQRShort</name>
+          </script>
+        </material>
+      </visual>
+      <visual name="frame_left">
+        <pose>-0.04 0.77 0 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 1.58</size></box></geometry>
+        <material><ambient>0.9 0.9 0.9 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+      </visual>
+      <visual name="frame_right">
+        <pose>-0.04 -0.77 0 0 0 0</pose>
+        <geometry><box><size>0.04 0.04 1.58</size></box></geometry>
+        <material><ambient>0.9 0.9 0.9 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+      </visual>
+      <visual name="frame_top">
+        <pose>-0.04 0 0.77 0 0 0</pose>
+        <geometry><box><size>0.04 1.58 0.04</size></box></geometry>
+        <material><ambient>0.9 0.9 0.9 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+      </visual>
+      <visual name="frame_bottom">
+        <pose>-0.04 0 -0.77 0 0 0</pose>
+        <geometry><box><size>0.04 1.58 0.04</size></box></geometry>
+        <material><ambient>0.9 0.9 0.9 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse></material>
+      </visual>
+    </link>
+  </model>
+</sdf>

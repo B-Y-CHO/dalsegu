@@ -2,6 +2,124 @@
 
 안전한 귀가를 돕기 위한 Android 지도 안내 애플리케이션입니다. Jetpack Compose와 TMap Android SDK를 기반으로 현재 위치 추적, 목적지 검색, 보행자 경로 안내를 제공합니다.
 
+이 브랜치는 Android 앱에 더해 FastAPI 서버, ROS2 Humble, Gazebo Classic, PX4 SITL을 연결한 대구 달서구 안심귀가 데모 기능을 포함합니다.
+
+## 통합 데모 주요 기능
+
+### Android 앱
+
+- 현재 위치 기반 보행자 경로 안내
+- FastAPI 서버의 위험구역 수신 및 지도 표시
+- 위험구역 발생 시 우회 경로 테스트
+- UAV 안심귀가 요청 버튼
+- 요청별 `requestId`, 사용자별 `userId` 생성
+- UAV 확인용 QR 화면 표시
+- WebSocket `escort_confirmed` 이벤트 수신 시 사용자 확인 완료 배너 표시
+- `/robots` polling을 통한 UAV 위치/상태 마커 표시
+
+### FastAPI 서버
+
+- Android 앱 API 제공
+- `GET /danger-zones`: 위험구역 조회
+- `POST /events`: 위험 이벤트 등록 및 WebSocket broadcast
+- `GET /robots`: UGV/UAV 상태 조회
+- `POST /robots/{robot_id}/state`: 로봇 상태 갱신
+- `POST /escort/request`: UAV 안심귀가 요청 접수
+- `POST /escort/confirm`, `POST /escort/{request_id}/confirm`: QR 기반 사용자 확인
+- `GET /ws`: 위험구역/사용자 확인 이벤트 WebSocket broadcast
+
+### ROS2 Humble 연동
+
+- `dalseogu_event_bridge`
+  - `/robot/events`의 `std_msgs/String` JSON을 FastAPI `/events`로 전달
+  - 잘못된 JSON, FastAPI 오류, 네트워크 실패 처리
+- `dalseogu_gazebo_demo`
+  - Gazebo Classic UGV 데모
+  - 위험구역 진입 시 `/robot/events`에 `LAMP_FAULT` 또는 `DANGER_EVENT` 발행
+- `dalseogu_yolo_detector`
+  - Gazebo/테스트 이미지 기반 불량 가로등 YOLO 탐지 실험
+- `dalseogu_px4_escort`
+  - `/uav/escort/request`를 구독해 PX4 SITL UAV 출동 명령 수행
+  - PX4 GPS 상태를 FastAPI `/robots/UAV_01/state`로 갱신
+- `dalseogu_qr_confirm`
+  - Gazebo 드론 카메라 또는 이미지 파일에서 QR 인식
+  - 인식한 `requestId/userId`를 FastAPI confirm API로 전달
+  - UAV 전방 카메라 영상을 MJPEG 웹 스트림으로 제공
+
+### Gazebo/PX4/UAV 데모
+
+- Gazebo Classic에서 UGV와 UAV 시뮬레이션
+- PX4 SITL `iris_depth_camera` 기반 UAV 실행
+- workspace-local Gazebo 모델 오버라이드로 UAV 전방 ROS2 카메라 추가
+- UAV 카메라 토픽:
+
+```text
+/uav/front_camera/front_camera/image_raw
+```
+
+- 브라우저에서 UAV 카메라 확인:
+
+```text
+http://<UBUNTU_PC_IP>:8090
+```
+
+- QR 인식 성공 시 Android 앱으로 사용자 확인 완료 이벤트 전송
+
+## 데모 서버 실행
+
+FastAPI 서버:
+
+```bash
+cd server
+source .venv/bin/activate
+python -m uvicorn main:app --host 0.0.0.0 --port 8000
+```
+
+ROS2 workspace 빌드:
+
+```bash
+cd ros2_ws
+source /opt/ros/humble/setup.bash
+PYTHONNOUSERSITE=1 colcon build
+source install/setup.bash
+```
+
+ROS2 → FastAPI 위험 이벤트 bridge:
+
+```bash
+ros2 run dalseogu_event_bridge event_bridge
+```
+
+위험 이벤트 수동 발행 예시:
+
+```bash
+ros2 topic pub --once /robot/events std_msgs/msg/String \
+  "{data: '{\"id\":\"danger_demo_001\",\"type\":\"DANGER_EVENT\",\"latitude\":36.1371298,\"longitude\":128.4159257,\"radiusMeters\":60,\"message\":\"Danger event for reroute test.\",\"source\":\"MANUAL_TEST\",\"severity\":\"HIGH\"}'}"
+```
+
+UAV 카메라 웹 스트림:
+
+```bash
+ros2 run dalseogu_qr_confirm uav_camera_web --ros-args \
+  -p camera_topic:=/uav/front_camera/front_camera/image_raw \
+  -p host:=0.0.0.0 \
+  -p port:=8090
+```
+
+## 공유 시 제외한 로컬 파일
+
+다음 파일은 실행 산출물 또는 로컬 테스트 자산이라 Git에 포함하지 않습니다.
+
+- `server/.venv/`
+- `ros2_ws/build/`
+- `ros2_ws/install/`
+- `ros2_ws/log/`
+- `*.pt`
+- `test_images/`
+- `yolo_captures/`
+
+YOLO `.pt` 모델이나 테스트 이미지는 필요하면 Google Drive, GitHub Release, Git LFS 등으로 별도 공유하는 것을 권장합니다.
+
 ## 주요 기능
 
 ### 현재 위치 추적

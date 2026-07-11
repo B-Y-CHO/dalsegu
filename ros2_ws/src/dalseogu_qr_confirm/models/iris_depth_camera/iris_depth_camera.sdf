@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="iris_depth_camera">
+    <include>
+      <uri>model://iris</uri>
+    </include>
+
+    <!--
+      Front-facing ROS2 camera mounted to the iris base_link.
+      Gazebo cameras look along +X with yaw=0, which matches the iris forward
+      direction used in the PX4 Gazebo Classic iris model.
+    -->
+    <link name="front_camera_link">
+      <pose>0.35 0 0.05 0 0 0</pose>
+      <inertial>
+        <mass>0.02</mass>
+        <inertia>
+          <ixx>0.00001</ixx>
+          <iyy>0.00001</iyy>
+          <izz>0.00001</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <collision name="front_camera_collision">
+        <geometry>
+          <box>
+            <size>0.08 0.05 0.05</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="front_camera_visual">
+        <geometry>
+          <box>
+            <size>0.08 0.05 0.05</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.05 0.05 0.05 1</ambient>
+          <diffuse>0.05 0.05 0.05 1</diffuse>
+        </material>
+      </visual>
+      <sensor name="front_camera" type="camera">
+        <always_on>true</always_on>
+        <update_rate>15</update_rate>
+        <visualize>true</visualize>
+        <camera name="front_camera">
+          <horizontal_fov>0.85</horizontal_fov>
+          <image>
+            <width>800</width>
+            <height>600</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.1</near>
+            <far>100</far>
+          </clip>
+        </camera>
+        <plugin name="front_camera_plugin" filename="libgazebo_ros_camera.so">
+          <ros>
+            <namespace>/uav/front_camera</namespace>
+          </ros>
+          <alwaysOn>true</alwaysOn>
+          <imageTopicName>image_raw</imageTopicName>
+          <cameraInfoTopicName>camera_info</cameraInfoTopicName>
+          <updateRate>15.0</updateRate>
+          <cameraName>uav_front_camera</cameraName>
+          <frameName>uav_front_camera_link</frameName>
+        </plugin>
+      </sensor>
+    </link>
+
+    <joint name="front_camera_joint" type="fixed">
+      <parent>iris::base_link</parent>
+      <child>front_camera_link</child>
+    </joint>
+  </model>
+</sdf>
